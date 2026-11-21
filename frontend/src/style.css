@@ -874,5 +874,233 @@ body,button,input,select,textarea{font-family:-apple-system,BlinkMacSystemFont,"
 a.postLink,a.listRow{display:block;color:inherit;text-decoration:none}
 a.listRow{display:grid}
 .listRow time b{white-space:nowrap}
-/* Set by /theme-boot.js before the app renders, so light-theme visitors do not see a dark first paint. */
-html[data-theme="light"],html[data-theme="light"] body{background:#eef6fb}
+/* Root theme sync: both dark and light are set explicitly by theme-boot.js and React. */
+html[data-theme="dark"],html[data-theme="dark"] body{background:#0b1622;color:#c8d5df}
+html[data-theme="light"],html[data-theme="light"] body{background:#eef6fb;color:#334e63}
+
+/* Unified reading-first theme tokens for public pages (detail & list). */
+.appShell{
+  --pub-bg:#0b1622;
+  --pub-surface:#122331;
+  --pub-surface-hover:#182e40;
+  --pub-surface-active:#1a354a;
+  --pub-border:#263d4e;
+  --pub-border-subtle:rgba(38,61,78,.72);
+  --pub-heading:#e8eff5;
+  --pub-text:#c8d5df;
+  --pub-muted:#91a6b8;
+  --pub-accent:#69bcea;
+  --pub-pill-bg:#162a3b;
+  --pub-pill-text:#a9c2d4;
+  --pub-inline-code-bg:#162a3b;
+  --pub-inline-code-text:#9fd2ec;
+  --pub-header-bg:rgba(11,22,34,.92);
+  --pub-footer-bg:#09131d;
+  --pub-error-bg:rgba(186,62,74,.14);
+  --pub-error-border:rgba(232,118,128,.45);
+  --pub-error-text:#f6b4ba;
+  background:var(--pub-bg);
+  color:var(--pub-text);
+  filter:none!important;
+  transition:none!important;
+}
+.appShell.lightsOn{
+  --pub-bg:#eef6fb;
+  --pub-surface:#ffffff;
+  --pub-surface-hover:#f2f8fc;
+  --pub-surface-active:#e2f2fb;
+  --pub-border:#d0e1ec;
+  --pub-border-subtle:#ddeaf2;
+  --pub-heading:#163042;
+  --pub-text:#334e63;
+  --pub-muted:#546e82;
+  --pub-accent:#0b6ea8;
+  --pub-pill-bg:#e4f1f8;
+  --pub-pill-text:#2c556e;
+  --pub-inline-code-bg:#e5f1f8;
+  --pub-inline-code-text:#1f4d68;
+  --pub-header-bg:rgba(250,253,255,.94);
+  --pub-footer-bg:#e4f0f7;
+  --pub-error-bg:#fff3f4;
+  --pub-error-border:#ebb8be;
+  --pub-error-text:#a32c37;
+  background:var(--pub-bg);
+  color:var(--pub-text);
+  filter:none!important;
+}
+
+/* Header, footer, search & shared status chrome follow the active theme tokens. */
+.appShell .siteHeader{background:var(--pub-header-bg)!important;border-bottom-color:var(--pub-border)!important}
+.appShell footer{background:var(--pub-footer-bg)!important;border-top-color:var(--pub-border)!important;color:var(--pub-muted)}
+.appShell .copyright{border-top-color:var(--pub-border-subtle)!important}
+.appShell .footerMenu a,.appShell .icpRecord,.appShell .footerVisitorIp{color:var(--pub-muted)!important}
+.appShell .footerMenu a:hover,.appShell .icpRecord:hover{color:var(--pub-accent)!important}
+.appShell .dynamicEmpty{color:var(--pub-muted);padding:24px 0}
+.appShell .dynamicError{margin:16px 0;padding:12px 14px;border:1px solid var(--pub-error-border);border-radius:8px;background:var(--pub-error-bg);color:var(--pub-error-text);font-size:14px;line-height:1.6}
+
+/* Article detail page: calm reading surface, no heading glow, unified rails & body elements. */
+.appShell .articlePage{padding-top:32px!important;padding-bottom:64px!important}
+.appShell .articleLayout{gap:28px;grid-template-columns:188px minmax(0,760px) 236px;justify-content:center}
+.appShell .articleDocument{min-width:0;max-width:760px!important;width:100%;margin:0 auto!important}
+.appShell .articleDocument .backButton{margin-bottom:18px;padding:7px 12px;border:1px solid var(--pub-border);border-radius:7px;background:var(--pub-surface);color:var(--pub-text);font-size:13px;transition:background .15s ease,border-color .15s ease,color .15s ease}
+.appShell .articleDocument .backButton:hover{background:var(--pub-surface-hover);border-color:var(--pub-accent);color:var(--pub-heading)}
+.appShell .articleDocument>h1{margin:0 0 12px!important;max-width:none;color:var(--pub-heading)!important;font-size:35px!important;font-weight:700!important;line-height:1.3!important;letter-spacing:-.025em!important;text-shadow:none!important;overflow-wrap:break-word}
+.appShell .articleDocument .articleMeta{margin:0 0 12px!important;color:var(--pub-muted)!important;font-size:13px}
+.appShell .articleDocument .articleMeta svg{color:var(--pub-muted)}
+.appShell .articleDocument .articleTaxonomy{margin:0 0 24px;gap:8px}
+.appShell .articleDocument .articleTaxonomy button,
+.appShell .articleDocument .articleTaxonomy .categoryPill{border:1px solid var(--pub-border);background:var(--pub-pill-bg);color:var(--pub-pill-text);padding:4px 10px;font-size:12px;transition:background .15s ease,border-color .15s ease,color .15s ease}
+.appShell .articleDocument .articleTaxonomy button:hover{border-color:var(--pub-accent);background:var(--pub-surface-hover);color:var(--pub-heading)}
+.appShell .articleLeftRail,
+.appShell .articleRightRail>section{border:1px solid var(--pub-border)!important;border-radius:8px!important;background:var(--pub-surface)!important;box-shadow:none!important;padding:14px}
+.appShell .articleLeftRail h3,
+.appShell .articleRightRail h3{margin:0 0 10px;color:var(--pub-heading)!important;font-size:14px;font-weight:650}
+.appShell .articleLeftRail button{color:var(--pub-text);border-radius:6px;padding:7px 8px;transition:background .15s ease,color .15s ease}
+.appShell .articleLeftRail button:hover{background:var(--pub-surface-hover);color:var(--pub-heading)}
+.appShell .articleLeftRail button.isActive{background:var(--pub-surface-active);color:var(--pub-accent);font-weight:600}
+.appShell .articleLeftRail small{color:var(--pub-muted)}
+.appShell .articleRightRail .articleToc{gap:2px}
+.appShell .articleRightRail .articleToc a{border-left:2px solid transparent;border-radius:0 5px 5px 0;padding:6px 8px 6px 10px;color:var(--pub-muted);font-size:12.5px;line-height:1.4;white-space:normal;overflow-wrap:break-word;transition:background .15s ease,color .15s ease,border-color .15s ease}
+.appShell .articleRightRail .articleToc a[aria-level="1"]{color:var(--pub-text);font-weight:600}
+.appShell .articleRightRail .articleToc a:hover{border-left-color:var(--pub-border);background:var(--pub-surface-hover);color:var(--pub-heading)}
+.appShell .articleRightRail .articleToc a.isActive{border-left-color:var(--pub-accent);background:var(--pub-surface-active);color:var(--pub-accent);font-weight:600}
+.appShell .articleRightRail p{color:var(--pub-muted)}
+
+/* Article body typography & elements */
+.appShell .articleBody{color:var(--pub-text)!important;font-size:16px!important;line-height:1.85!important;overflow-wrap:break-word}
+.appShell .articleBody p{margin:0 0 1.1em!important;color:var(--pub-text)}
+.appShell .articleBody h2,
+.appShell .articleBody h3,
+.appShell .articleBody h4,
+.appShell .articleBody h5,
+.appShell .articleBody h6{color:var(--pub-heading)!important;font-weight:700;text-shadow:none!important}
+.appShell .articleBody h2{margin:1.8em 0 .7em!important;font-size:24px!important;line-height:1.35!important}
+.appShell .articleBody h3{margin:1.5em 0 .6em!important;font-size:19px!important;line-height:1.4!important}
+.appShell .articleBody h4{margin:1.3em 0 .5em!important;font-size:16.5px!important;line-height:1.45!important}
+.appShell .articleBody a,
+.appShell.lightsOn .articleBody a{color:var(--pub-accent)!important;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--pub-accent) 45%,transparent);text-underline-offset:3px;overflow-wrap:anywhere}
+.appShell .articleBody ul,
+.appShell .articleBody ol{margin:0 0 1.1em;padding-left:1.5em;color:var(--pub-text)}
+.appShell .articleBody li{margin:.4em 0}
+.appShell .articleBody blockquote{margin:1.3em 0;padding:10px 16px;border-left:3px solid var(--pub-accent);border-radius:0 6px 6px 0;background:var(--pub-surface);color:var(--pub-muted)}
+.appShell .articleBody blockquote p:last-child{margin-bottom:0!important}
+.appShell .articleBody hr{margin:1.8em 0;border:0;border-top:1px solid var(--pub-border)}
+.appShell .articleBody code{border:1px solid var(--pub-border-subtle);border-radius:5px;background:var(--pub-inline-code-bg)!important;color:var(--pub-inline-code-text)!important;padding:2px 6px;font:13.5px ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+.appShell .articleTableWrap table,
+.appShell .htmlArticleBody table{border-color:var(--pub-border)}
+.appShell .articleTableWrap th,
+.appShell .articleTableWrap td,
+.appShell .htmlArticleBody th,
+.appShell .htmlArticleBody td{border:1px solid var(--pub-border);color:var(--pub-text)}
+.appShell .articleTableWrap th,
+.appShell .htmlArticleBody th{background:var(--pub-surface);color:var(--pub-heading);font-weight:650}
+
+/* Comments & forms */
+.appShell .articleComments{margin-top:40px;padding-top:24px;border-top:1px solid var(--pub-border)}
+.appShell .articleCommentsHead h2{color:var(--pub-heading)!important;font-size:21px!important}
+.appShell .articleCommentsHead span,
+.appShell .commentEmpty,
+.appShell .commentNotice{color:var(--pub-muted)}
+.appShell .articleComments .commentList{border:1px solid var(--pub-border);border-radius:8px;background:var(--pub-surface)}
+.appShell .articleComments .commentItem+.commentItem,
+.appShell .articleComments .commentChildren .commentItem+.commentItem{border-top-color:var(--pub-border-subtle)}
+.appShell .articleComments .commentItemMeta strong{color:var(--pub-heading)}
+.appShell .articleComments .commentItemMeta time{color:var(--pub-muted)}
+.appShell .articleComments .commentItem>.commentContent>p,
+.appShell.lightsOn .articleComments .commentItem>.commentContent>p{color:var(--pub-text)!important}
+.appShell .articleComments .commentChildren{border-left-color:var(--pub-border)}
+.appShell .commentLogin{border:1px dashed var(--pub-border);border-radius:8px;background:var(--pub-surface);color:var(--pub-muted)}
+.appShell .commentForm label{color:var(--pub-heading)}
+.appShell .commentForm textarea{border:1px solid var(--pub-border);border-radius:8px;background:var(--pub-surface);color:var(--pub-heading)}
+.appShell .commentForm small{color:var(--pub-muted)}
+.appShell .commentForm .emojiTrigger{border-color:var(--pub-border);background:var(--pub-surface);color:var(--pub-text)}
+.appShell .emojiPanel{border-color:var(--pub-border);background:var(--pub-surface)}
+
+/* Article list page (/posts, /categories/*, /tags/*, search): unified dark & light hierarchy. */
+.appShell .listingPage{padding-top:36px!important;padding-bottom:64px!important}
+.appShell .listingHead{margin-bottom:20px!important}
+.appShell .listingHead h1{margin:0 0 8px!important;color:var(--pub-heading)!important;font-size:32px!important;font-weight:700!important;line-height:1.28!important;letter-spacing:-.025em!important;text-shadow:none!important}
+.appShell .listingHead span{color:var(--pub-muted)!important;font-size:14px;line-height:1.6}
+.appShell .listingLayout{gap:28px;grid-template-columns:minmax(0,1fr) 264px}
+.appShell .articleList{border-top:1px solid var(--pub-border-subtle)}
+.appShell .listRow{gap:18px;padding:18px 12px;border-bottom:1px solid var(--pub-border-subtle);border-radius:8px;transition:background .15s ease}
+.appShell .listRow:hover{background:var(--pub-surface-hover);transform:none}
+.appShell .listRow:hover .listCopy h2{color:var(--pub-accent)}
+.appShell .listRow time,
+.appShell.lightsOn .listRow time{border-right-color:var(--pub-border-subtle);color:var(--pub-muted)}
+.appShell .listRow time b,
+.appShell.lightsOn .listRow time b{color:var(--pub-text);font-weight:650}
+.appShell .listRow time span,
+.appShell.lightsOn .listRow time span{color:var(--pub-muted)}
+.appShell .listCopy h2,
+.appShell.lightsOn .listCopy h2{margin:0 0 6px;color:var(--pub-heading);font-size:19px;font-weight:650;line-height:1.4;transition:color .15s ease}
+.appShell .listCopy p,
+.appShell.lightsOn .listCopy p{margin:0 0 10px;color:var(--pub-text);font-size:14.5px;line-height:1.6}
+.appShell .listCopy .listRowMeta>span{border-radius:999px;background:var(--pub-pill-bg);color:var(--pub-pill-text);padding:3px 9px;font-size:12px}
+.appShell .listCopy .listRowMeta .listMetrics{color:var(--pub-muted)!important;font-size:12px!important}
+.appShell .listRow>img,
+.appShell .listNoCover{border:1px solid var(--pub-border);background:var(--pub-surface);color:var(--pub-muted)}
+.appShell .publicSidebar>section{border:1px solid var(--pub-border)!important;border-radius:8px!important;background:var(--pub-surface)!important;box-shadow:none!important}
+.appShell .publicSidebar h3{color:var(--pub-heading)!important}
+.appShell .sidebarStatus p{color:var(--pub-text)}
+.appShell .sidebarStatus p small{color:var(--pub-muted)}
+.appShell .exploreLinks button{border-top-color:var(--pub-border-subtle);border-radius:5px;padding:8px 6px;color:var(--pub-text);transition:background .15s ease,color .15s ease}
+.appShell .exploreLinks button:hover{background:var(--pub-surface-hover);color:var(--pub-heading)}
+.appShell .exploreLinks button.active{background:var(--pub-surface-active);color:var(--pub-accent);font-weight:600}
+.appShell .exploreLinks small{color:var(--pub-muted)}
+.appShell .sidebarTags button{border:1px solid transparent;background:var(--pub-pill-bg);color:var(--pub-pill-text);transition:background .15s ease,border-color .15s ease,color .15s ease}
+.appShell .sidebarTags button:hover{background:var(--pub-surface-hover);color:var(--pub-heading)}
+.appShell .sidebarTags button.active{border-color:var(--pub-accent);background:var(--pub-surface-active);color:var(--pub-accent);font-weight:600}
+.appShell .sidebarTags small{color:var(--pub-muted)}
+.appShell .sidebarQuote>b{color:var(--pub-accent)}
+.appShell .sidebarQuote p{color:var(--pub-text)}
+.appShell .sidebarQuote small{color:var(--pub-muted)}
+.appShell .listingPagination button{border:1px solid var(--pub-border);background:var(--pub-surface);color:var(--pub-text);padding:6px 11px;font-size:13px;transition:background .15s ease,border-color .15s ease,color .15s ease}
+.appShell .listingPagination button:hover:not(:disabled){border-color:var(--pub-accent);background:var(--pub-surface-hover);color:var(--pub-heading)}
+.appShell .listingPagination button.active{border-color:var(--pub-accent);background:var(--pub-surface-active);color:var(--pub-accent);font-weight:650}
+.appShell .listingPagination i{color:var(--pub-muted)}
+
+@media(max-width:1024px){
+  .appShell .articleLayout{grid-template-columns:1fr!important}
+  .appShell .listingLayout{grid-template-columns:1fr!important}
+}
+
+/* Compact, single-surface code blocks with a dedicated icon-only copy column. */
+.appShell .articleBody .codeBlock{display:grid;grid-template-columns:minmax(0,1fr) 40px;align-items:start;margin:20px 0;border:1px solid rgba(94,148,180,.24);border-radius:8px;background:#0b1f2e;box-shadow:none;overflow:hidden}
+.appShell.lightsOn .articleBody .codeBlock{border-color:#e1e6eb;background:#f5f7f9}
+.appShell .articleBody .codeBlock>pre{grid-column:1;grid-row:1;min-width:0;margin:0!important;padding:13px 10px 13px 16px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#d6e6f2;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;white-space:pre!important;overflow-x:auto;color-scheme:dark}
+.appShell.lightsOn .articleBody .codeBlock>pre{color:#273444;color-scheme:light}
+.appShell .articleBody .codeBlock pre code,
+.appShell.lightsOn .articleBody .codeBlock pre code,
+.appShell .articleBody .codeBlock .hljs,
+.appShell.lightsOn .articleBody .codeBlock .hljs{padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;font:inherit}
+.appShell .articleBody .codeBlock pre code,
+.appShell.lightsOn .articleBody .codeBlock pre code{color:inherit!important}
+.appShell.lightsOn .articleBody .codeBlock .hljs{color:#273444}
+.appShell.lightsOn .articleBody .codeBlock .hljs-comment,
+.appShell.lightsOn .articleBody .codeBlock .hljs-quote{color:#687787}
+.appShell.lightsOn .articleBody .codeBlock .hljs-string,
+.appShell.lightsOn .articleBody .codeBlock .hljs-attr,
+.appShell.lightsOn .articleBody .codeBlock .hljs-attribute,
+.appShell.lightsOn .articleBody .codeBlock .hljs-template-variable{color:#1b6e42}
+.appShell.lightsOn .articleBody .codeBlock .hljs-keyword,
+.appShell.lightsOn .articleBody .codeBlock .hljs-selector-tag,
+.appShell.lightsOn .articleBody .codeBlock .hljs-literal{color:#6d32b8}
+.appShell.lightsOn .articleBody .codeBlock .hljs-number,
+.appShell.lightsOn .articleBody .codeBlock .hljs-title,
+.appShell.lightsOn .articleBody .codeBlock .hljs-built_in{color:#17599e}
+.appShell.lightsOn .articleBody .codeBlock .hljs-variable,
+.appShell.lightsOn .articleBody .codeBlock .hljs-params{color:#8a5315}
+.appShell .articleBody .codeBlock>.codeCopyButton{grid-column:2;grid-row:1;justify-self:center;align-self:start;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:32px;height:32px;margin:8px 0;padding:0;border:0;border-radius:6px;background:transparent;color:#7e9fb6;cursor:pointer;transition:background .15s ease,color .15s ease}
+.appShell .articleBody .codeBlock>.codeCopyButton:hover{background:rgba(140,200,235,.13);color:#e6f4ff}
+.appShell .articleBody .codeBlock>.codeCopyButton:focus-visible{background:rgba(140,200,235,.13);color:#e6f4ff;outline:2px solid #44c9f8;outline-offset:-2px}
+.appShell .articleBody .codeBlock>.codeCopyButton.isCopied{background:rgba(94,226,173,.14);color:#5ee2ad}
+.appShell.lightsOn .articleBody .codeBlock>.codeCopyButton{color:#6d7d8e}
+.appShell.lightsOn .articleBody .codeBlock>.codeCopyButton:hover{background:rgba(39,52,68,.08);color:#273444}
+.appShell.lightsOn .articleBody .codeBlock>.codeCopyButton:focus-visible{background:rgba(39,52,68,.08);color:#273444;outline:2px solid #2b8cc4;outline-offset:-2px}
+.appShell.lightsOn .articleBody .codeBlock>.codeCopyButton.isCopied{background:rgba(22,121,76,.1);color:#16794c}
+.codeCopyButton svg{display:block;flex:0 0 auto}
+.codeCopyButton .codeCopyDefault,.codeCopyButton .codeCopyDone{display:inline-flex;align-items:center;justify-content:center}
+.codeCopyButton .codeCopyDone{display:none}
+.codeCopyButton.isCopied .codeCopyDefault{display:none}
+.codeCopyButton.isCopied .codeCopyDone{display:inline-flex}

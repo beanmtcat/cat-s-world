@@ -626,8 +626,8 @@
   .appShell .listingHead h1,
   .appShell .toolsPage > header h1,
   .appShell .tagIndexPage > header h1 {
-    font-size: 28px !important;
-    line-height: 1.2 !important;
+    font-size: 26px !important;
+    line-height: 1.28 !important;
   }
   .appShell .toolsPage > header,
   .appShell .tagIndexPage > header {
@@ -646,7 +646,22 @@
     display: none !important;
   }
   .appShell .listRow {
-    border-radius: var(--m-radius) !important;
+    grid-template-columns: 56px minmax(0, 1fr) !important;
+    gap: 12px !important;
+    padding: 15px 6px !important;
+    border-radius: 8px !important;
+  }
+  .appShell .listCopy h2 {
+    font-size: 16px !important;
+    line-height: 1.42 !important;
+    white-space: normal !important;
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .appShell .listCopy p {
+    font-size: 13.5px !important;
+    line-height: 1.58 !important;
   }
   .appShell .listingPagination {
     flex-wrap: wrap !important;
@@ -729,9 +744,11 @@
   }
   .appShell .articleDocument h1 {
     margin: 0 0 12px !important;
-    font-size: 25px !important;
-    line-height: 1.32 !important;
+    font-size: 27px !important;
+    font-weight: 700 !important;
+    line-height: 1.3 !important;
     letter-spacing: -0.02em !important;
+    text-shadow: none !important;
     word-break: break-word;
   }
   .appShell .articleDocument .articleMeta {
@@ -795,6 +812,32 @@
   }
   .appShell.lightsOn .articleBody pre {
     background: #f3f8fb !important;
+  }
+  .appShell .articleBody .codeBlock {
+    grid-template-columns: minmax(0, 1fr) 44px !important;
+    margin: 0 0 1.2em !important;
+    border: 1px solid rgba(94, 148, 180, 0.24) !important;
+    border-radius: 8px !important;
+    background: #0b1f2e !important;
+  }
+  .appShell.lightsOn .articleBody .codeBlock {
+    border-color: #e1e6eb !important;
+    background: #f5f7f9 !important;
+  }
+  .appShell .articleBody .codeBlock > pre,
+  .appShell.lightsOn .articleBody .codeBlock > pre {
+    margin: 0 !important;
+    padding: 13px 6px 13px 14px !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    font-size: 13px !important;
+    line-height: 1.6 !important;
+  }
+  .appShell .articleBody .codeBlock > .codeCopyButton {
+    width: 40px !important;
+    height: 40px !important;
+    margin: 4px 0 !important;
   }
   .appShell .articleBody code {
     overflow-wrap: anywhere;

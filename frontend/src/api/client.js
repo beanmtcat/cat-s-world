@@ -2,7 +2,13 @@ import { validationMessage } from './validation';
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1').replace(/\/$/, '');
 export const rssFeedUrl = `${API_BASE_URL}/rss.xml`;
-const publicLocale = () => window.localStorage.getItem('mmcat-locale') || 'zh-CN';
+const publicLocale = () => {
+  try {
+    return window.localStorage.getItem('mmcat-locale') || 'zh-CN';
+  } catch {
+    return 'zh-CN';
+  }
+};
 
 function requestId() {
   return crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`;

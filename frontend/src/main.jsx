@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   ArrowUp,
@@ -24,6 +24,8 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
+  Copy,
+  Check,
 } from 'lucide-react';
 import { createRoot } from 'react-dom/client';
 import { createPortal } from 'react-dom';
@@ -33,6 +35,8 @@ import heroWorkspaceMobile from './assets/hero-workspace-mobile.webp';
 import heroLight from './assets/hero-light-same-cat-daylight.webp';
 import heroLightMobile from './assets/hero-light-same-cat-daylight-mobile.webp';
 import { ApiError, authApi, contentApi, rssFeedUrl } from './api/client';
+import { copyTextToClipboard, enhanceHtmlCodeBlocks, handleHtmlCodeCopyClick } from './code-copy';
+import { applyThemeToDocument, readLightsOn, resolveLightsFromStorageEvent, writeLightsOn } from './theme';
 import './style.css';
 import './mobile.css';
 import './feed.css';
@@ -1017,7 +1021,7 @@ function ListRow({ post, navigate }) {
     </a>
   );
 }
-function PublicSidebar({ home, navigate }) {
+function PublicSidebar({ home, navigate, activeCategory = '', activeTag = '' }) {
   return (
     <aside className="publicSidebar">
       {(home?.statusNodes || []).length > 0 && (
@@ -1043,7 +1047,12 @@ function PublicSidebar({ home, navigate }) {
         <h3>正在探索</h3>
         <div className="exploreLinks">
           {(home?.categories || []).map((item) => (
-            <button key={item.id} onClick={() => navigate(`/posts?category=${encodeURIComponent(item.slug)}`)}>
+            <button
+              key={item.id}
+              className={activeCategory && item.slug === activeCategory ? 'active' : undefined}
+              aria-current={activeCategory && item.slug === activeCategory ? 'page' : undefined}
+              onClick={() => navigate(`/posts?category=${encodeURIComponent(item.slug)}`)}
+            >
               →　{item.name}
               <small>{item.postCount}</small>
             </button>
@@ -1054,7 +1063,12 @@ function PublicSidebar({ home, navigate }) {
         <h3>热门标签</h3>
         <div className="sidebarTags">
           {(home?.tags || []).slice(0, 14).map((item) => (
-            <button key={item.id} onClick={() => navigate(`/posts?tag=${encodeURIComponent(item.slug)}`)}>
+            <button
+              key={item.id}
+              className={activeTag && item.slug === activeTag ? 'active' : undefined}
+              aria-current={activeTag && item.slug === activeTag ? 'page' : undefined}
+              onClick={() => navigate(`/posts?tag=${encodeURIComponent(item.slug)}`)}
+            >
               {item.name}
               <small>{item.postCount}</small>
             </button>
@@ -1150,7 +1164,7 @@ function PostListScreen({ lightsOn, onToggle, navigate, site }) {
               <p className="dynamicEmpty">没有匹配的已发布文章。</p>
             )}
           </section>
-          <PublicSidebar home={home} navigate={navigate} />
+          <PublicSidebar home={home} navigate={navigate} activeCategory={category} activeTag={tag} />
         </div>
       </main>
     </PublicShell>
@@ -1223,17 +1237,37 @@ function htmlHeadings(content) {
 }
 function ArticleToc({ headings }) {
   const baseDepth = Math.min(...headings.map((item) => item.depth));
+  const [activeId, setActiveId] = useState(() => headings[0]?.id || '');
+  useEffect(() => {
+    setActiveId(headings[0]?.id || '');
+    if (!headings.length) return undefined;
+    const updateActive = () => {
+      let current = headings[0].id;
+      for (const entry of headings) {
+        const element = document.getElementById(entry.id);
+        if (element && element.getBoundingClientRect().top <= 110) current = entry.id;
+      }
+      setActiveId(current);
+    };
+    updateActive();
+    window.addEventListener('scroll', updateActive, { passive: true });
+    return () => window.removeEventListener('scroll', updateActive);
+  }, [headings]);
   return (
     <nav className="articleToc" aria-label="文章目录">
       {headings.map((entry) => {
         const level = Math.max(0, entry.depth - baseDepth);
+        const isActive = entry.id === activeId;
         return (
           <a
-            className={`depth-${Math.min(entry.depth, 6)}`}
+            className={`depth-${Math.min(entry.depth, 6)}${isActive ? ' isActive' : ''}`}
             style={{ '--toc-depth': level }}
             href={`#${entry.id}`}
             key={entry.id}
+            title={entry.title}
             aria-level={level + 1}
+            aria-current={isActive ? 'location' : undefined}
+            onClick={() => setActiveId(entry.id)}
           >
             {entry.title}
           </a>
@@ -1257,6 +1291,30 @@ function loadHighlighter() {
   highlighterPromise ||= import('highlight.js/lib/common').then((module) => module.default);
   return highlighterPromise;
 }
+function CodeCopyButton({ code }) {
+  const [copied, setCopied] = useState(false);
+  const timerRef = useRef(null);
+  useEffect(() => () => window.clearTimeout(timerRef.current), []);
+  const handleCopy = async () => {
+    const ok = await copyTextToClipboard(code);
+    if (!ok) return;
+    setCopied(true);
+    window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => setCopied(false), 1800);
+  };
+  const label = copied ? '已复制代码' : '复制代码';
+  return (
+    <button
+      type="button"
+      className={'codeCopyButton' + (copied ? ' isCopied' : '')}
+      aria-label={label}
+      title={label}
+      onClick={handleCopy}
+    >
+      {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+    </button>
+  );
+}
 const HighlightedCode = React.memo(function HighlightedCode({ code, language }) {
   const [selected, setSelected] = useState(null);
   useEffect(() => {
@@ -1276,17 +1334,19 @@ const HighlightedCode = React.memo(function HighlightedCode({ code, language }) 
       active = false;
     };
   }, [code, language]);
-  if (selected === null || selected === '') {
-    return (
-      <pre>
-        <code className="hljs">{code}</code>
-      </pre>
-    );
-  }
   return (
-    <pre>
-      <code className="hljs" dangerouslySetInnerHTML={{ __html: selected }} />
-    </pre>
+    <div className="codeBlock">
+      <CodeCopyButton code={code} />
+      {selected === null || selected === '' ? (
+        <pre>
+          <code className="hljs">{code}</code>
+        </pre>
+      ) : (
+        <pre>
+          <code className="hljs" dangerouslySetInnerHTML={{ __html: selected }} />
+        </pre>
+      )}
+    </div>
   );
 });
 const NO_HEADINGS = [];
@@ -1373,7 +1433,14 @@ function PreviewableBody({ children, html }) {
     });
   }, [children, html]);
 
-  const openPreview = (event) => {
+  const handleClick = (event) => {
+    if (html != null) {
+      const copyButton = event.target.closest?.('.codeCopyButton');
+      if (copyButton && bodyRef.current?.contains(copyButton)) {
+        handleHtmlCodeCopyClick(copyButton);
+        return;
+      }
+    }
     const image = event.target.closest?.('img');
     if (!image || !bodyRef.current?.contains(image)) return;
     event.preventDefault();
@@ -1389,9 +1456,9 @@ function PreviewableBody({ children, html }) {
       <div
         ref={bodyRef}
         className={'articleBody previewableBody' + (html == null ? '' : ' htmlArticleBody')}
-        onClick={openPreview}
+        onClick={handleClick}
         onKeyDown={(event) => {
-          if ((event.key === 'Enter' || event.key === ' ') && event.target.tagName === 'IMG') openPreview(event);
+          if ((event.key === 'Enter' || event.key === ' ') && event.target.tagName === 'IMG') handleClick(event);
         }}
         {...(html == null ? { children } : { dangerouslySetInnerHTML: { __html: html } })}
       />
@@ -1554,6 +1621,7 @@ function sanitizedHtml(sanitizer, content, headings = NO_HEADINGS) {
   [...body.querySelectorAll('h2,h3,h4,h5,h6')].forEach((node, index) => {
     if (headings[index]) node.id = headings[index].id;
   });
+  enhanceHtmlCodeBlocks(body);
   return body.innerHTML;
 }
 let sanitizerPromise;
@@ -1767,7 +1835,11 @@ function ArticleScreen({ slug, lightsOn, onToggle, navigate }) {
             <aside className="articleLeftRail">
               <h3>分类</h3>
               {(home?.categories || []).map((category) => (
-                <button key={category.id} onClick={() => navigate(`/categories/${encodeURIComponent(category.slug)}`)}>
+                <button
+                  key={category.id}
+                  className={item.categories?.some((cat) => cat.slug === category.slug) ? 'isActive' : undefined}
+                  onClick={() => navigate(`/categories/${encodeURIComponent(category.slug)}`)}
+                >
                   <CategoryIcon name={category.name} />
                   <span>{category.name}</span>
                   <small>{category.postCount}</small>
@@ -2617,23 +2689,6 @@ function FeedScreen({ lightsOn, onToggle, navigate }) {
   );
 }
 
-const LIGHTS_STORAGE_KEY = 'mmcat-lights-on';
-function readLightsOn() {
-  try {
-    const value = window.localStorage.getItem(LIGHTS_STORAGE_KEY);
-    return value === '1' || value === 'true';
-  } catch {
-    return false;
-  }
-}
-function writeLightsOn(lightsOn) {
-  try {
-    window.localStorage.setItem(LIGHTS_STORAGE_KEY, lightsOn ? '1' : '0');
-  } catch {
-    // Storage may be unavailable (private mode); theme falls back to in-memory state.
-  }
-}
-
 function normalizeLocation(value) {
   const input = value || '/';
   const queryIndex = input.indexOf('?');
@@ -2644,7 +2699,7 @@ function normalizeLocation(value) {
 }
 
 function App() {
-  const [lightsOn, setLightsOn] = useState(readLightsOn);
+  const [lightsOn, setLightsOn] = useState(() => readLightsOn());
   const toggleLights = useCallback(() => {
     setLightsOn((value) => {
       const next = !value;
@@ -2674,14 +2729,13 @@ function App() {
     window.addEventListener('popstate', update);
     return () => window.removeEventListener('popstate', update);
   }, []);
-  useEffect(() => {
-    writeLightsOn(lightsOn);
-    const themeColor = document.querySelector('meta[name="theme-color"]');
-    if (themeColor) themeColor.content = lightsOn ? '#eef6fb' : '#061b2a';
+  useLayoutEffect(() => {
+    applyThemeToDocument(lightsOn);
   }, [lightsOn]);
   useEffect(() => {
     const syncLights = (event) => {
-      if (event.key === LIGHTS_STORAGE_KEY) setLightsOn(readLightsOn());
+      const next = resolveLightsFromStorageEvent(event);
+      if (next !== null) setLightsOn(next);
     };
     window.addEventListener('storage', syncLights);
     return () => window.removeEventListener('storage', syncLights);
