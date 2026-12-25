@@ -10,7 +10,10 @@
 backend/
 ├── app/
 │   ├── api/          # FastAPI 路由
+│   ├── core/         # 配置、错误处理、安全工具
+│   ├── db/           # 数据库基类与会话
 │   ├── models/       # SQLAlchemy 模型（所有逻辑关联均无数据库外键）
+│   ├── schemas/      # Pydantic 请求/响应模型
 │   ├── services/     # Markdown、媒体、搜索业务
 │   ├── importers/    # Halo v2 导入适配器
 │   ├── cli/          # 管理命令（创建管理员、导入、清理）
@@ -34,7 +37,7 @@ backend/
 
 3. 前端单独运行 `npm run dev`。API 文档仅在非生产环境位于 `/api/docs`。
 
-容器开发可从仓库根目录执行 `docker compose up --build`。不要把 `backend/.env`、S3 密钥、搜索引擎提交令牌或生产导入包提交到仓库。
+容器开发使用 `deploy/docker-compose.example.yml`（仓库根目录没有 Compose 文件）：先复制 `deploy/.env.example` 为 `deploy/.env` 并替换示例密钥，再从仓库根目录执行 `docker compose --project-directory . --env-file deploy/.env -f deploy/docker-compose.example.yml up --build`。不要把 `backend/.env`、S3 密钥、搜索引擎提交令牌或生产导入包提交到仓库。
 
 ## 动态推送
 
